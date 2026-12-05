@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipper: AI clipping for Windows</title>
+<meta name="description" content="Clipper turns long videos into vertical clips with captions, and helps you find and track Content Rewards campaigns. Free, runs on your own Windows PC.">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root { --bg:#0b0c10; --panel:#15171e; --panel2:#1d2029; --line:#262a35; --text:#eceef3; --muted:#8e95a6;
+          --accent:#ffd400; --accent2:#ffe55c; --ink:#15130a; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; color:var(--text); font:16px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+         background: radial-gradient(1000px 520px at 80% -10%, rgba(255,212,0,.08), transparent 60%), var(--bg); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header { display:flex; align-items:center; gap:10px; padding:22px 0; font-weight:700; font-size:18px; }
+  .logo { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; color:var(--ink);
+          background:linear-gradient(135deg,var(--accent2),var(--accent)); font-size:18px; }
+  header a { margin-left:auto; color:var(--muted); font-weight:500; font-size:14px; text-decoration:none; }
+  header a:hover { color:var(--text); }
+  .hero { padding: 48px 0 24px; text-align:center; }
+  h1 { font-size: clamp(32px, 6vw, 54px); line-height:1.08; letter-spacing:-.02em; margin:0 0 16px; }
+  h1 span { color: var(--accent); }
+  .lead { color:var(--muted); font-size: clamp(16px, 2.2vw, 19px); max-width: 640px; margin: 0 auto 30px; }
+  .dl { display:inline-flex; align-items:center; gap:10px; padding:16px 28px; border-radius:14px; font-weight:700;
+        font-size:18px; color:var(--ink); text-decoration:none; background:linear-gradient(180deg,var(--accent2),var(--accent));
+        box-shadow:0 12px 34px -10px rgba(255,212,0,.6); transition: transform .1s, filter .15s; }
+  .dl:hover { filter:brightness(1.06); } .dl:active { transform: translateY(1px); }
+  .sub { color:var(--muted); font-size:14px; margin-top:14px; }
+  .sub a { color: var(--text); }
+  h2 { font-size: 24px; letter-spacing:-.01em; margin: 56px 0 18px; }
+  .steps { display:grid; grid-template-columns: repeat(3, 1fr); gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .card b.n { display:grid; place-items:center; width:30px; height:30px; border-radius:99px; background:var(--panel2);
+              color:var(--accent); margin-bottom:10px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  .feat { display:grid; grid-template-columns: repeat(auto-fill, minmax(min(270px,100%),1fr)); gap:14px; }
+  .warn { border-color: rgba(255,212,0,.35); background: rgba(255,212,0,.06); }
+  .warn p { color: var(--text); }
+  kbd { background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:1px 7px; font: 13px/1.6 inherit; }
+  details { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 18px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:600; }
+  details p { color:var(--muted); margin:10px 0 2px; }
+  footer { color:var(--muted); font-size:13px; padding: 50px 0 40px; text-align:center; }
+  footer a { color: var(--muted); }
+  @media (max-width: 760px) { .steps { grid-template-columns: 1fr; } .hero { padding-top: 24px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><span class="logo">✂</span> Clipper <a href="https://github.com/dexterangelo3131-collab/clipper">View on GitHub</a></header>
+
+  <section class="hero">
+    <h1>Long videos in.<br><span>Ready-to-post clips</span> out.</h1>
+    <p class="lead">Clipper finds the best moments in a long video, crops them to 9:16 around the speaker and adds
+      animated captions. It also helps you find, track and plan Content Rewards clipping campaigns. Free, and it runs on
+      your own Windows PC.</p>
+    <a class="dl" href="Clipper-Setup.bat" download>⬇ Download Clipper for Windows</a>
+    <div class="sub">Windows 10 or 11 (64-bit) · v2026.12.06-0308 ·
+      <a href="Clipper.zip">zip version</a></div>
+  </section>
+
+  <h2>Install in 3 steps</h2>
+  <div class="steps">
+    <div class="card"><b class="n">1</b><h3>Download</h3>
+      <p>Click the yellow button. If your browser says the file "isn't commonly downloaded", choose
+        <b>Keep</b> (in Edge: <b>…</b> → <b>Keep</b> → <b>Keep anyway</b>).</p></div>
+    <div class="card"><b class="n">2</b><h3>Double-click it</h3>
+      <p>Open <b>Clipper-Setup.bat</b> from your Downloads. If Windows says "Windows protected your PC", click
+        <b>More info</b> → <b>Run anyway</b>.</p></div>
+    <div class="card"><b class="n">3</b><h3>Wait, then clip</h3>
+      <p>It installs everything by itself (5–15 minutes, needs internet). Clipper then opens in your browser and you
+        get a <b>Clipper</b> icon on your desktop.</p></div>
+  </div>
+
+  <h2>What it does</h2>
+  <div class="feat">
+    <div class="card"><h3>✂ Clip Engine</h3><p>Paste a YouTube / Twitch / Kick link or drop a file. It transcribes it,
+      picks the moments most likely to go viral and renders 9:16 clips with captions, hook titles, SFX and B-roll.</p></div>
+    <div class="card"><h3>🔎 Whop Scout</h3><p>Ranks the Content Rewards campaigns by pay, budget left and competition,
+      so you clip for the ones worth your time.</p></div>
+    <div class="card"><h3>🎨 Style Lab</h3><p>Breaks down an edit you like into a timeline (cuts, zooms, sounds, music)
+      with a step-by-step guide to rebuild it in CapCut.</p></div>
+    <div class="card"><h3>🎬 CapCut + sounds</h3><p>Send clips to CapCut as editable projects. Sound effects, trending
+      free music and B-roll libraries, one click to copy into your edit.</p></div>
+    <div class="card"><h3>🔴 Live + 📈 Analytics</h3><p>Clip live streams as they happen, and track views and estimated
+      earnings of the clips you post.</p></div>
+    <div class="card"><h3>🤖 AI helpers</h3><p>Hooks, captions, moment hunting and feedback on your edits. Uses your own
+      Claude plan or API key; works offline with simpler picking too.</p></div>
+  </div>
+
+  <h2>Questions</h2>
+  <details><summary>Is it safe? Why does Windows warn me?</summary>
+    <p>Windows warns about any new file that isn't signed with a paid certificate. Clipper is open source: everything it
+      runs is in this <a href="https://github.com/dexterangelo3131-collab/clipper">GitHub repository</a>. The installer only downloads Python
+      (python.org), FFmpeg and Clipper's Python packages.</p></details>
+  <details><summary>Where does my stuff go?</summary>
+    <p>Everything stays on your PC in <kbd>C:\Users\&lt;you&gt;\Clipper</kbd>: your clips, settings, keys and logins.
+      Nothing is uploaded anywhere.</p></details>
+  <details><summary>How do I update?</summary>
+    <p>Download the newest Setup file from this page and double-click it again. Your clips, settings and logins are kept.</p></details>
+  <details><summary>Something went wrong during install</summary>
+    <p>Run the Setup file again: it repairs anything missing. Check your internet connection and keep the black window open
+      until it says "Done".</p></details>
+  <details><summary>Does it work on Mac or my phone?</summary>
+    <p>It installs on Windows PCs only. The app itself has phone and tablet layouts for small windows.</p></details>
+
+  <footer>Only clip content you have the rights to: your own, or campaigns you joined. Clipper never posts or submits
+    anything for you. · <a href="https://github.com/dexterangelo3131-collab/clipper">Source on GitHub</a></footer>
+</div>
+</body>
+</html>
