@@ -1,0 +1,10 @@
+faster-whisper
+opencv-python
+fastapi
+uvicorn[standard]
+python-multipart
+yt-dlp
+anthropic
+numpy
+pillow
+playwright

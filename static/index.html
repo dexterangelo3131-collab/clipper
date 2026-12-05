@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clipper</title>
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/views.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="logo">✂</span> Clipper
+    <nav class="tabs">
+      <button class="tab active" data-tab="engine">Clip Engine</button>
+      <button class="tab" data-tab="today">Today</button>
+      <button class="tab" data-tab="lab">Style Lab</button>
+      <button class="tab" data-tab="inspire">Inspiration</button>
+      <button class="tab" data-tab="sounds">Sounds</button>
+      <button class="tab" data-tab="broll">B-roll</button>
+      <button class="tab" data-tab="helpers">AI Helpers</button>
+      <button class="tab" data-tab="scout">Whop Scout</button>
+      <button class="tab" data-tab="live">Live</button>
+      <button class="tab" data-tab="analytics">Analytics</button>
+    </nav>
+  </div>
+  <div class="head-right">
+    <span id="aiPill" class="pill">…</span>
+    <div class="seg view-seg" id="viewSeg" role="group" aria-label="Layout">
+      <button data-view="auto" title="Auto: fit this window">Auto</button>
+      <button data-view="desktop" title="Desktop view">🖥<span class="vl"> Desktop</span></button>
+      <button data-view="tablet" title="Tablet view">▭<span class="vl"> Tablet</span></button>
+      <button data-view="phone" title="Phone view">📱<span class="vl"> Phone</span></button>
+    </div>
+    <button class="ghost" id="openExports" title="Open exports folder">📂<span class="hl"> Open exports</span></button>
+    <button class="ghost" id="openSettings" title="Settings">⚙<span class="hl"> Settings</span></button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <section class="card new">
+      <h3>New video</h3>
+      <input id="url" placeholder="Paste a YouTube / Twitch / Kick link">
+      <div class="or">or</div>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="video/*" hidden>
+        <span id="dropText">Drop a video file here or click to choose</span>
+      </label>
+      <label class="field">Style
+        <select id="styleSel"><option value="">Default settings</option></select>
+      </label>
+      <label class="field">Campaign (optional)
+        <select id="campSel"><option value="">None</option></select>
+      </label>
+      <label class="field">Looking for (optional)
+        <input id="huntIn" placeholder="e.g. funniest roasts, money advice, crazy stories">
+      </label>
+      <button id="go" class="primary">Find clips</button>
+      <p class="hint">Only clip content you have the rights to (your own, or campaigns you joined).</p>
+    </section>
+    <h4 class="list-h">Recent</h4>
+    <div id="jobList"></div>
+  </aside>
+
+  <main id="main">
+    <div class="empty" id="empty">
+      <div class="empty-icon">✂</div>
+      <h2>Drop in a long video</h2>
+      <p>Clipper transcribes it, finds the moments most likely to go viral, crops them to 9:16 around the speaker and adds animated captions.</p>
+      <div class="steps">
+        <div><b>1</b>Paste a link or drop a file <span class="w-only">on the left</span><span class="n-only">above</span></div>
+        <div><b>2</b>Review the moments it finds</div>
+        <div><b>3</b>Render, then post or send to CapCut</div>
+      </div>
+    </div>
+
+    <div id="jobView" hidden>
+      <div class="job-head">
+        <div>
+          <h2 id="jobTitle"></h2>
+          <div class="meta" id="jobMeta"></div>
+        </div>
+        <div class="actions">
+          <button id="renderSel" class="primary">Render selected</button>
+          <button id="renderAll" class="ghost">Render all</button>
+          <button id="capcutSel" class="ghost" title="Write the selected clips as editable CapCut projects">Send to CapCut</button>
+        </div>
+      </div>
+      <div id="capcutBar" class="notice" hidden>
+        <span id="capcutMsg"></span>
+        <button id="capcutRegister" class="ghost">Add to CapCut</button>
+      </div>
+
+      <div class="progress" id="progressWrap"><div id="bar"></div><span id="stage"></span></div>
+      <details class="log"><summary>Activity log</summary><pre id="log"></pre></details>
+
+      <div class="studio">
+        <div class="player-wrap">
+          <video id="player" controls preload="metadata"></video>
+          <div class="manual">
+            <button class="ghost" id="setIn">Set IN</button>
+            <span id="inOut">IN –  · OUT –</span>
+            <button class="ghost" id="setOut">Set OUT</button>
+            <input id="manualTitle" placeholder="Hook title (optional)">
+            <button id="addManual">Add manual clip</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hunt-row">
+        <span class="hunt-l">🎯 Moment Hunter</span>
+        <input id="jobHunt" placeholder="Find more clips about… (e.g. the funniest part, anything about crypto)">
+        <select id="jobHuntN"><option>3</option><option selected>5</option><option>8</option></select>
+        <button id="jobHuntGo">Hunt</button>
+      </div>
+      <h3 class="sec">Moments <span id="momentCount"></span></h3>
+      <div id="moments" class="grid"></div>
+
+      <div id="kitsWrap">
+        <h3 class="sec">Post &amp; submit <span id="jobCampaign"></span></h3>
+        <p class="hint">Write a caption + hashtags for every rendered clip. Post the clips from your own accounts, then open the campaign and paste your links there yourself.</p>
+        <div class="kit-actions">
+          <button id="makeKits">Write post captions</button>
+          <button id="openCampaign" class="ghost" hidden>Open campaign in Edge to submit</button>
+        </div>
+        <div id="kits" class="kits"></div>
+      </div>
+    </div>
+  </main>
+
+  <main id="lab" hidden>
+    <div class="lab-top">
+      <section class="card lab-new">
+        <h3>Break down an edit</h3>
+        <p class="hint">Paste links to clips edited the way you want yours (TikTok, Shorts, Reels; 1–12), or pick them in the
+          <b>Inspiration</b> tab. You get each video on a timeline: every cut and transition, each sound effect, the music
+          and its beat, the on-screen text, zooms, plus a step-by-step guide to rebuild it in CapCut.</p>
+        <input id="styleName" placeholder="Format name, e.g. “TJR clip pages” or “Brainrot podcast edits”">
+        <textarea id="styleUrls" rows="5" placeholder="One link per line"></textarea>
+        <label class="drop small" id="styleDrop">
+          <input type="file" id="styleFiles" accept="video/*" multiple hidden>
+          <span id="styleDropText">…or add video files</span>
+        </label>
+        <button id="analyzeStyle" class="primary">Break it down</button>
+      </section>
+      <section class="card lab-list">
+        <h3>Your formats</h3>
+        <div id="styleList"></div>
+      </section>
+    </div>
+    <div id="styleView" hidden></div>
+  </main>
+
+  <main id="scout" hidden>
+    <div class="scout-head">
+      <div>
+        <h2>Whop Scout</h2>
+        <div class="meta" id="scoutMeta">No scan yet.</div>
+      </div>
+      <div class="actions">
+        <label class="check small"><input type="checkbox" id="scanUgc"> include UGC</label>
+        <button id="scoutLogin" class="ghost">Sign in (Content Rewards / Whop)</button>
+        <button id="scanNow" class="primary">Scan campaigns</button>
+      </div>
+    </div>
+    <div class="progress" id="scoutProgress" hidden><div id="scoutBar"></div><span id="scoutStage"></span></div>
+    <p class="hint">Reads the public Discover pages in Edge at a human pace and ranks campaigns. Score = CPM 30% · budget left 20% · budget left per creator 20% · average views per approved clip (virality) 20% · freshness 10%. It never joins, posts or submits for you.</p>
+
+    <div class="filters">
+      <input id="fSearch" placeholder="Search name, brand, category…">
+      <label>Min CPM <input id="fCpm" type="number" step="0.25" min="0" value="0"></label>
+      <label>Min $ left <input id="fLeft" type="number" step="50" min="0" value="100"></label>
+      <select id="fPlat"><option value="">Any platform</option><option>tiktok</option><option>instagram</option><option>youtube</option><option>x</option></select>
+      <label class="check small"><input type="checkbox" id="fNoApply"> hide “apply first”</label>
+      <label class="check small"><input type="checkbox" id="fNoCrowd"> hide crowded</label>
+      <label class="check small"><input type="checkbox" id="fNew"> new only</label>
+      <label class="check small"><input type="checkbox" id="fWatch"> watchlist only</label>
+      <select id="fSort" title="Sort">
+        <option value="score">Best score</option><option value="est">Most $ per clip</option><option value="cpm">Highest CPM</option>
+        <option value="remaining">Most budget left</option><option value="per_creator">Least competition</option>
+        <option value="fresh">Newest</option><option value="views">Most views per clip</option>
+      </select>
+      <div class="seg" id="scoutView"><button data-v="grid" class="active">Cards</button><button data-v="table">Table</button></div>
+    </div>
+    <div id="topPicks"></div>
+    <div id="campGrid" class="camp-grid"></div>
+    <div id="campTableWrap" style="overflow-x:auto" hidden>
+      <table class="vids camps">
+        <thead><tr><th>Score</th><th>Campaign</th><th>CPM</th><th>Budget left</th><th>Creators</th><th>Views / clip</th><th>Runway</th><th>Platforms</th><th></th></tr></thead>
+        <tbody id="campRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <main id="live" hidden>
+    <div class="lab-top">
+      <section class="card">
+        <h3>Watch a live stream</h3>
+        <p class="hint">Records the stream into a rolling buffer (copy only, almost no CPU) and marks moments when chat explodes, the
+          stream gets loud, or you press <b>Clip that</b>. Marked moments become 9:16 clips in the Clip Engine.</p>
+        <input id="liveUrl" placeholder="Channel link, e.g. https://www.twitch.tv/name  ·  kick.com/name  ·  YouTube live link">
+        <div class="row live-opts">
+          <label>Mode
+            <select id="liveMode">
+              <option value="manual">Manual – I pick which marks become clips</option>
+              <option value="auto">Auto – every mark becomes a clip</option>
+            </select>
+          </label>
+          <label>Sensitivity
+            <select id="liveSens"><option value="low">Low (only big moments)</option><option value="normal" selected>Normal</option><option value="high">High (more marks)</option></select>
+          </label>
+          <label>Buffer
+            <select id="liveBuf"><option value="30">30 min</option><option value="60" selected>60 min (~0.8 GB)</option><option value="120">2 hours</option></select>
+          </label>
+          <label>Quality
+            <select id="liveQ"><option value="480">480p</option><option value="720" selected>720p</option><option value="best">Best</option></select>
+          </label>
+        </div>
+        <div class="row live-opts">
+          <label class="check small"><input type="checkbox" id="liveChat" checked> Twitch chat spikes</label>
+          <label class="check small"><input type="checkbox" id="liveAudio"> Loudness spikes (any platform; off for music streams)</label>
+        </div>
+        <button id="liveStart" class="primary">Start watching</button>
+        <p class="hint">Only clip streamers whose campaign you joined or who allow clipping.</p>
+      </section>
+      <section class="card">
+        <h3>Sessions</h3>
+        <div id="liveList"></div>
+      </section>
+    </div>
+    <div id="liveView" hidden>
+      <div class="scout-head">
+        <div>
+          <h2 id="liveTitle"></h2>
+          <div class="meta" id="liveMeta"></div>
+        </div>
+        <div class="actions">
+          <button id="liveClip" class="primary big" title="Shortcut: C">✂ Clip that (last 30 s)</button>
+          <select id="liveViewMode"><option value="manual">Manual</option><option value="auto">Auto</option></select>
+          <button id="liveStop" class="ghost">Stop</button>
+          <button id="liveDelete" class="ghost" hidden>Delete</button>
+        </div>
+      </div>
+      <canvas id="liveChart" height="70"></canvas>
+      <details class="log"><summary>Activity log</summary><pre id="liveLog"></pre></details>
+      <h3 class="sec">Marked moments <span id="liveCount"></span></h3>
+      <div id="liveMarks" class="grid"></div>
+    </div>
+  </main>
+
+  <main id="analytics" hidden>
+    <div class="scout-head">
+      <div>
+        <h2>Analytics</h2>
+        <div class="meta" id="anMeta">Link your channels to start tracking.</div>
+      </div>
+      <div class="actions">
+        <button id="anRefresh" class="ghost">Refresh now</button>
+      </div>
+    </div>
+    <div class="progress" id="anProgress" hidden><div id="anBar"></div><span id="anStage"></span></div>
+    <div class="notice" id="anOnboard" hidden>
+      <span><b>Start here:</b> paste the link of each channel you post clips on (YouTube or TikTok) under “Your channels” and press
+        <b>Link channel</b>. Clipper pulls in your recent posts and keeps their views up to date.</span>
+    </div>
+    <div class="tiles" id="anTiles"></div>
+
+    <div class="lab-top an-top">
+      <section class="card">
+        <h3>Your channels</h3>
+        <p class="hint">Link the YouTube and TikTok channels you post clips on. Each person's copy of Clipper keeps its own
+          linked channels and numbers on that PC. Posts sync by themselves (public numbers, no password). Pick the
+          campaign a channel's clips are for to see estimated earnings.</p>
+        <div class="an-add">
+          <input id="anAccUrl" placeholder="Your channel link: youtube.com/@yourname  or  tiktok.com/@yourname">
+          <select id="anAccCamp" class="an-camp"><option value="">No campaign</option></select>
+          <button id="anAccAdd" class="primary">Link channel</button>
+        </div>
+        <div id="anAccounts"></div>
+      </section>
+      <section class="card">
+        <h3>Single posts</h3>
+        <p class="hint">Paste post links (one per line). Instagram / Facebook can't be read without a login: add them and type the
+          numbers in yourself.</p>
+        <textarea id="anPostUrls" rows="3" placeholder="https://www.youtube.com/shorts/…&#10;https://www.tiktok.com/@you/video/…"></textarea>
+        <div class="an-add">
+          <select id="anPostCamp" class="an-camp"><option value="">No campaign</option></select>
+          <button id="anPostAdd">Track posts</button>
+        </div>
+      </section>
+    </div>
+
+    <h3 class="sec">What's working <span>median views per group</span></h3>
+    <div id="anInsights" class="cards"></div>
+
+    <div class="lab-top an-top">
+      <section class="card">
+        <h3>Manager report</h3>
+        <div id="anReport"><p class="hint">Claude reads all your numbers and tells you what to repeat, what to drop and what to clip next.</p></div>
+        <div class="an-add">
+          <button id="anMakeReport" class="primary">Write report</button>
+          <button id="anReplicate" class="ghost" title="Build a Style Lab profile from your best posts, then clip new videos the same way">Replicate my top posts (Style Lab)</button>
+        </div>
+      </section>
+      <section class="card">
+        <h3>By campaign</h3>
+        <div id="anCamps"><p class="hint">Link accounts or posts to a campaign to see earnings here.</p></div>
+      </section>
+    </div>
+
+    <h3 class="sec">Posts <span id="anPostCount"></span></h3>
+    <div class="filters">
+      <input id="anSearch" placeholder="Search titles…">
+      <select id="anSort"><option value="posted">Newest</option><option value="views">Most views</option><option value="gain_24h">Fastest growing (24 h)</option><option value="engagement">Engagement</option><option value="earnings">Earnings</option></select>
+      <select id="anPlat"><option value="">All platforms</option><option>youtube</option><option>tiktok</option><option>instagram</option><option>facebook</option><option>x</option></select>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="vids an-posts">
+        <thead><tr><th>Post</th><th>Posted</th><th>Views</th><th>Trend</th><th>+24 h</th><th>Views/day</th><th>Engage</th><th>Est. $</th><th>Campaign</th><th></th></tr></thead>
+        <tbody id="anRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <main id="inspire" hidden>
+    <div class="scout-head">
+      <div>
+        <h2>Inspiration</h2>
+        <div class="meta">Find what's already working on Shorts and TikTok, pick the edits you like, and copy their format.</div>
+      </div>
+      <div class="actions">
+        <div class="seg" id="inspView"><button class="active" data-v="find">Find</button><button data-v="board">Saved <span id="inspSavedN"></span></button></div>
+      </div>
+    </div>
+    <section class="card" id="inspFind">
+      <div class="seg" id="inspKind">
+        <button class="active" data-k="hashtag">Topic / hashtag (YouTube Shorts)</button>
+        <button data-k="creator">Creator's top clips (YouTube / TikTok)</button>
+        <button data-k="links">Paste links (TikTok, Reels, Shorts)</button>
+      </div>
+      <div class="row snd-search">
+        <input id="inspQ" placeholder="e.g. trading motivation, podcast clips, sigma">
+        <textarea id="inspLinks" rows="3" hidden placeholder="One link per line – TikTok, Instagram Reel or YouTube Short"></textarea>
+        <button id="inspGo" class="primary">Search</button>
+      </div>
+      <div class="chips" id="inspNiches"></div>
+      <p class="hint" id="inspHint">Ranked by views. <b>3×</b> badges mark outliers: posts that did 3+ times better than the usual post in this batch. Those are the formats to copy.
+        Instagram can't be browsed without a login, so paste single Reel links for IG.</p>
+    </section>
+    <div id="inspStatus" class="hint"></div>
+    <div id="inspGrid" class="insp-grid"></div>
+    <div class="insp-bar" id="inspBar" hidden>
+      <span><b id="inspPickN">0</b> picked</span>
+      <div class="actions">
+        <button class="ghost" id="inspClear">Clear</button>
+        <button class="ghost" id="inspSave">Save to board</button>
+        <button class="primary" id="inspCopy">Copy this format →</button>
+      </div>
+    </div>
+  </main>
+
+  <main id="today" hidden>
+    <div class="scout-head">
+      <div>
+        <h2>Today</h2>
+        <div class="meta">Your daily goal, streak and the clips Auto-Clipper made for you.</div>
+      </div>
+      <div class="actions"><button class="ghost" id="tdRefresh">Refresh</button></div>
+    </div>
+    <div class="td-tiles">
+      <div class="card td-tile td-goal"><div class="lbl">Posted today</div><div class="big"><b id="tdPosted">0</b>/<span id="tdGoal">5</span></div>
+        <div class="td-bar"><i id="tdGoalBar"></i></div><div class="hint" id="tdGoalMsg"></div></div>
+      <div class="card td-tile"><div class="lbl">Streak</div><div class="big">🔥 <b id="tdStreak">0</b> <small>days</small></div><div class="td-week" id="tdWeek"></div></div>
+      <div class="card td-tile"><div class="lbl">Est. earnings (tracked posts)</div><div class="big">$<b id="tdEarn">0</b></div><div class="hint" id="tdViews"></div></div>
+    </div>
+    <p class="hint">Mark clips with <b>✓ Posted</b> on their card (or add the post in Analytics) to count toward your goal.</p>
+
+    <h3 class="sec">Inbox <span class="hint">new clips made by Auto-Clipper (last 7 days)</span></h3>
+    <div id="tdInbox" class="td-inbox"></div>
+
+    <h3 class="sec">🤖 Auto-Clipper</h3>
+    <section class="card">
+      <p class="hint">Watch the channels of creators whose campaigns you joined. Every few hours Clipper checks for new uploads,
+        then finds and renders the clips by itself (one video at a time). It never posts anything. You review the clips in the Inbox.</p>
+      <div class="row td-add">
+        <input id="awUrl" placeholder="Channel link: youtube.com/@creator or twitch.tv/creator">
+        <select id="awStyle"><option value="">Default settings</option></select>
+        <select id="awCamp"><option value="">No campaign</option></select>
+      </div>
+      <div class="row td-add">
+        <input id="awHunt" placeholder="Looking for (optional), e.g. funniest moments">
+        <label class="check"><input type="checkbox" id="awRender" checked> Render clips too</label>
+        <button class="primary" id="awAdd">Watch channel</button>
+      </div>
+      <div id="awList"></div>
+      <div class="row"><button class="ghost" id="awCheck">Check now</button><span class="hint" id="awState"></span></div>
+      <details class="log"><summary>Auto-Clipper log</summary><pre id="awLog"></pre></details>
+    </section>
+  </main>
+
+  <main id="helpers" hidden>
+    <div class="scout-head">
+      <div>
+        <h2>AI Helpers</h2>
+        <div class="meta">Little assistants for the boring parts of clipping: hooks, captions, a second opinion on your edit, trends and campaigns.</div>
+      </div>
+    </div>
+    <div class="notice nokey" id="hpNoKey" hidden>
+      <span>Most helpers need Claude. Connect your Claude plan for free in Settings → AI (or add an API key). Without it you get simple offline versions.</span>
+      <button class="ghost" id="hpKeyBtn">Connect in Settings</button>
+    </div>
+    <section class="card hp-pick">
+      <label class="field">Video <select id="hpJob"></select></label>
+      <label class="field">Clip <select id="hpClip"></select></label>
+      <span class="hint" id="hpPickHint"></span>
+    </section>
+    <div class="helpers">
+      <section class="card helper" data-h="hooks">
+        <h3>🪝 Hook Writer</h3>
+        <p class="hint">10 scroll-stopping on-screen hooks for the picked clip. Tap one to use it.</p>
+        <input class="hp-niche" placeholder="Niche (optional), e.g. trading">
+        <button class="primary run">Write hooks</button>
+        <div class="out"></div>
+      </section>
+      <section class="card helper" data-h="rules">
+        <h3>✅ Rule Checker</h3>
+        <p class="hint">Checks the picked clip against its campaign's rules (length, required tags, content, music…) before you post, so it doesn't get rejected.</p>
+        <button class="primary run">Check rules</button>
+        <div class="out"></div>
+      </section>
+      <section class="card helper" data-h="post">
+        <h3>✍️ Post Writer</h3>
+        <p class="hint">TikTok + Reels captions with 5 hashtags, 3 YouTube titles to A/B test, description and tags. Follows the job's campaign rules.</p>
+        <button class="primary run">Write post</button>
+        <div class="out"></div>
+      </section>
+      <section class="card helper" data-h="doctor">
+        <h3>🩺 Edit Doctor</h3>
+        <p class="hint">Watches the rendered clip and tells you what to fix: hook, captions, framing, pacing, sound. One click applies its settings.</p>
+        <button class="primary run">Review clip</button>
+        <div class="out"></div>
+      </section>
+      <section class="card helper" data-h="hunt">
+        <h3>🎯 Moment Hunter</h3>
+        <p class="hint">Tell it what you want and it digs through the whole video for more clips like that.</p>
+        <input class="hp-hunt" placeholder="e.g. the most controversial takes">
+        <button class="primary run">Hunt moments</button>
+        <div class="out"></div>
+      </section>
+      <section class="card helper" data-h="campaigns">
+        <h3>💸 Campaign Matcher</h3>
+        <p class="hint">Which Whop Scout campaigns this video could earn on, and what to clip for each. Scan campaigns in Whop Scout first.</p>
+        <button class="primary run">Match campaigns</button>
+        <div class="out"></div>
+      </section>
+      <section class="card helper" data-h="trends">
+        <h3>📈 Trend Scout</h3>
+        <p class="hint">Turns your Inspiration results into reusable formats: patterns, hook templates, best length and clip ideas.</p>
+        <div class="row"><select class="hp-src"><option value="search">Last Inspiration search</option><option value="board">Saved board</option></select>
+          <input class="hp-tniche" placeholder="Niche (optional)"></div>
+        <button class="primary run">Find the patterns</button>
+        <div class="out"></div>
+      </section>
+      <section class="card helper wide" data-h="coach">
+        <h3>🎓 Clip Coach</h3>
+        <p class="hint">Ask anything about clipping: which campaigns to pick, why a clip flopped, how to grow a clip page…</p>
+        <div class="chat" id="coachLog"></div>
+        <div class="row"><input id="coachQ" placeholder="Ask Clip Coach…"><button class="primary" id="coachGo">Ask</button></div>
+      </section>
+    </div>
+  </main>
+
+  <main id="sounds" hidden>
+    <div class="scout-head">
+      <div>
+        <h2>Sounds</h2>
+        <div class="meta" id="sndMeta"></div>
+      </div>
+      <div class="actions">
+        <div class="seg" id="sndMode"><button class="active" data-m="sfx">Sound effects</button><button data-m="music">Music</button></div>
+      </div>
+    </div>
+
+    <div id="sfxPane">
+      <div class="lab-top">
+        <section class="card">
+          <h3>Find sound effects</h3>
+          <p class="hint">Search <b>MyInstants</b> (memes, brainrot, viral sounds, no key needed) or <b>Freesound</b> (clean whooshes,
+            impacts and risers, free to use). Press ▶ to hear it, then add it to a category. Clipper places sounds automatically by category.</p>
+          <div class="row snd-search">
+            <input id="sfxQuery" placeholder="vine boom, bruh, fahhh, whoosh, rizz…">
+            <select id="sfxSource"><option value="myinstants">MyInstants (memes)</option><option value="freesound">Freesound (CC0)</option></select>
+            <select id="sfxCat"></select>
+            <button id="sfxSearch" class="primary">Search</button>
+          </div>
+          <div class="chips" id="sfxQuick"></div>
+          <div id="sfxResults" class="snd-results"></div>
+        </section>
+        <section class="card">
+          <h3>One-click packs</h3>
+          <p class="hint">Adds the most-played version of each sound. Re-running a pack only adds sounds you don't have yet.</p>
+          <div id="sfxPacks" class="packs"></div>
+          <h4>Add your own</h4>
+          <label class="drop small" id="sfxDrop">
+            <input type="file" id="sfxFiles" accept="audio/*" multiple hidden>
+            <span>Drop .mp3 / .wav files here (goes into the category picked on the left)</span>
+          </label>
+          <div class="kit-actions"><button class="ghost" id="sfxFolder">Open sounds folder</button></div>
+          <p class="hint">Meme sounds come from TV, games and songs. They're fine for most clipping campaigns, but if a post gets a
+            copyright claim, switch that sound off here.</p>
+        </section>
+      </div>
+      <div class="filters">
+        <input id="sfxFilter" placeholder="Filter your library…">
+        <label class="check small"><input type="checkbox" id="sfxOnlyOn"> only switched on</label>
+        <span class="hint"><b style="color:var(--cyan)">⧉ CapCut</b> copies the sound: in CapCut click the timeline and press <b>Ctrl+V</b>.
+          📂 shows the file so you can drag it in. You can also drag a row straight into CapCut.</span>
+      </div>
+      <div id="sfxLib" class="snd-lib"></div>
+    </div>
+
+    <div id="musicPane" hidden>
+      <div class="lab-top">
+        <section class="card">
+          <h3>Add music</h3>
+          <p class="hint">Clipper picks a track by mood (or guesses the mood from what's being said), loops it to the clip,
+            and turns it down automatically whenever someone talks.</p>
+          <label class="drop small" id="musDrop">
+            <input type="file" id="musFiles" accept="audio/*" multiple hidden>
+            <span>Drop music files here</span>
+          </label>
+          <div class="row"><label>Mood for dropped / added tracks <select id="musMood"></select></label></div>
+          <h4>Free music sites</h4>
+          <div id="musSites" class="linklist"></div>
+          <div class="kit-actions"><button class="ghost" id="musFolder">Open music folder</button></div>
+        </section>
+        <section class="card mus-trend">
+          <h3>🔥 Trending free music <span class="hint">(Pixabay · free for clips, no credit needed)</span></h3>
+          <p class="hint">Ranked by downloads per day, so you see what creators are grabbing right now. ▶ to listen, then add it to a mood.
+            <b>⚠ Content ID</b> tracks can get an automatic (usually harmless) claim on YouTube – skip them for YouTube clips.</p>
+          <div class="chips" id="musTrendMoods"></div>
+          <div class="row snd-search">
+            <input id="musTrendQ" placeholder="or search: gym motivation, sigma, inspiring piano…">
+            <button id="musTrendGo" class="primary">Find</button>
+          </div>
+          <label class="check small"><input type="checkbox" id="musNoCid"> hide Content ID tracks</label>
+          <div id="musTrend" class="snd-results"></div>
+        </section>
+      </div>
+      <div class="lab-top">
+        <section class="card">
+          <h3>Search Freesound music <span class="hint">(CC0, free key)</span></h3>
+          <div class="row snd-search">
+            <input id="musQuery" placeholder="phonk, lofi, epic, suspense…">
+            <button id="musSearch" class="primary">Search</button>
+          </div>
+          <div id="musResults" class="snd-results"></div>
+        </section>
+      </div>
+      <div id="musLib" class="snd-lib"></div>
+    </div>
+  </main>
+
+  <main id="broll" hidden>
+    <div class="scout-head">
+      <div>
+        <h2>B-roll</h2>
+        <div class="meta" id="brMeta"></div>
+      </div>
+      <div class="actions">
+        <button class="ghost" id="brFolder">Open B-roll folder</button>
+      </div>
+    </div>
+    <p class="hint">Free stock clips from Pixabay (free to use in your videos, no credit needed) plus your own footage.
+      Turn on <b>Settings → B-roll cutaways</b> and Clipper cuts to a matching shot for a second or two when the speaker says
+      a word in its tags (“money”, “car”, “gym”…), with the captions and voice still on top. Or drag them into CapCut yourself.</p>
+    <section class="card">
+      <h3>Find B-roll</h3>
+      <div class="row snd-search">
+        <input id="brQuery" placeholder="money, luxury car, gym, city night, stock market…">
+        <label>Save to topic <input id="brTopic" placeholder="same as search" style="width:150px"></label>
+        <select id="brQuality" title="Download size"><option value="medium">HD (~1080p)</option><option value="small">Smaller (~720p)</option><option value="large">Max (4K when available)</option></select>
+        <button id="brSearch" class="primary">Search</button>
+      </div>
+      <div class="chips" id="brQuick"></div>
+      <div id="brResults" class="br-grid"></div>
+    </section>
+    <div class="filters">
+      <input id="brFilter" placeholder="Filter your library by name or tag…">
+      <label class="drop small" id="brDrop" style="flex:1;margin:0">
+        <input type="file" id="brFiles" accept="video/*" multiple hidden>
+        <span>Drop your own clips here (saved under the topic above)</span>
+      </label>
+    </div>
+    <div id="brLib"></div>
+  </main>
+
+  <dialog id="campDlg"><div id="campDlgBody"></div>
+    <div class="dlg-actions"><button class="ghost" onclick="campDlg.close()">Close</button></div>
+  </dialog>
+
+  <dialog id="capDlg">
+    <h3>✏️ Fix captions <span class="hint" id="capInfo"></span></h3>
+    <p class="hint">Click a word to fix it. Clear a word to delete it. Changes apply to every clip that uses these words.</p>
+    <div id="capWords" class="cap-words"></div>
+    <div class="dlg-actions">
+      <span class="hint" id="capMsg"></span>
+      <button class="ghost" id="capAI">✨ AI fix typos</button>
+      <button class="ghost" id="capSave">Save</button>
+      <button class="primary" id="capSaveRender">Save &amp; re-render</button>
+    </div>
+  </dialog>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <h3>Clip settings</h3>
+    <div class="row">
+      <label>Clips per video <input type="number" name="num_clips" min="1" max="30"></label>
+      <label>Min seconds <input type="number" name="min_seconds" min="5" max="180"></label>
+      <label>Max seconds <input type="number" name="max_seconds" min="10" max="180"></label>
+    </div>
+    <div class="row">
+      <label>Framing
+        <select name="layout">
+          <option value="auto">Auto (follow face, split-screen for 2 people, else blur-fit)</option>
+          <option value="track">Always follow face</option>
+          <option value="split">Split-screen (2 people stacked)</option>
+          <option value="fit">Blur-fit (whole frame)</option>
+          <option value="center">Center crop</option>
+        </select>
+      </label>
+      <label>Caption style
+        <select name="caption_style">
+          <option value="pop">Pop – yellow word bounce</option>
+          <option value="bold">Bold – big green pop (Hormozi style)</option>
+          <option value="beast">Beast – Impact, colour cycle + wiggle</option>
+          <option value="karaoke">Karaoke – words fill in as they're said</option>
+          <option value="boxed">Boxed – text on a black box</option>
+          <option value="minimal">Minimal – small, clean</option>
+          <option value="clean">Clean – green, no bounce</option>
+          <option value="none">No captions</option>
+        </select>
+      </label>
+      <label>Words per caption <input type="number" name="words_per_caption" min="1" max="6"></label>
+    </div>
+    <div class="row">
+      <label>Highlight colour
+        <select name="caption_color">
+          <option>yellow</option><option>green</option><option>red</option><option>cyan</option>
+          <option>orange</option><option>purple</option><option>white</option>
+        </select>
+      </label>
+      <label>Caption position
+        <select name="caption_position">
+          <option value="upper">Upper</option><option value="center">Center</option>
+          <option value="lower">Lower</option><option value="bottom">Bottom</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" name="caption_uppercase"> UPPERCASE captions</label>
+      <label class="check"><input type="checkbox" name="show_title"> Hook title at top</label>
+    </div>
+    <div class="row">
+      <label>Hook title look
+        <select name="title_style"><option value="box">White box</option><option value="tag">Yellow tag</option>
+          <option value="outline">Big outlined text</option><option value="none">No title</option></select>
+      </label>
+      <label>Title stays for (s) <input type="number" name="title_seconds" min="1" max="60" step="0.5"></label>
+    </div>
+
+    <h4 class="set-h">Editing</h4>
+    <div class="row">
+      <label>Zoom punch-ins
+        <select name="zoom"><option value="off">Off</option><option value="subtle">Subtle</option>
+          <option value="punchy">Punchy (+ shake on impacts)</option><option value="crazy">Crazy</option></select>
+      </label>
+      <label>Jump cuts (remove pauses)
+        <select name="jumpcut"><option value="off">Off</option><option value="natural">Natural</option><option value="tight">Tight</option></select>
+      </label>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" name="flash"> Flash on transitions / impacts</label>
+      <label class="check"><input type="checkbox" name="progress_bar"> Progress bar</label>
+    </div>
+    <div class="row">
+      <label>Emoji pops on sound effects
+        <select name="emoji_pops">
+          <option value="auto">Auto (on for heavy / brainrot SFX)</option>
+          <option value="off">Off</option>
+          <option value="impact">On impacts (😂 💀 🤯 💰)</option>
+          <option value="all">On every sound effect</option>
+        </select>
+      </label>
+      <label>Daily clip goal <input type="number" name="daily_goal" min="1" max="50"></label>
+    </div>
+    <div class="row">
+      <label>B-roll cutaways (from your B-roll library)
+        <select name="broll"><option value="off">Off</option><option value="light">Light (~4 / min)</option>
+          <option value="normal">Normal (~7 / min)</option><option value="heavy">Heavy (~11 / min)</option></select>
+      </label>
+      <label>Each cutaway (s) <input type="number" name="broll_seconds" min="0.6" max="4" step="0.1"></label>
+    </div>
+
+    <h4 class="set-h">Sound</h4>
+    <div class="row">
+      <label class="check"><input type="checkbox" name="sfx"> Sound effects</label>
+      <label>Amount
+        <select name="sfx_density"><option value="light">Light</option><option value="normal">Normal</option>
+          <option value="heavy">Heavy (+ memes)</option><option value="brainrot">Brainrot</option></select>
+      </label>
+      <label>SFX volume <input type="number" name="sfx_volume" min="0" max="1.5" step="0.05"></label>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" name="music"> Background music</label>
+      <label>Mood
+        <select name="music_mood"><option value="auto">Auto (from what's said)</option><option>hype</option><option>chill</option>
+          <option>sad</option><option>suspense</option><option>funny</option><option>motivational</option><option>phonk</option><option>epic</option></select>
+      </label>
+      <label>Music volume <input type="number" name="music_volume" min="0" max="1" step="0.02"></label>
+    </div>
+    <div class="row"><button type="button" class="ghost" id="openSfx">Open the Sounds tab…</button></div>
+
+    <h4 class="set-h">AI <span class="hint" id="aiState"></span></h4>
+    <p class="hint">Free option: use your Claude plan (Pro/Max) through Claude Code, which comes with the Claude desktop app.
+      Sign in once in the window that opens, then press Check. No API credits needed.</p>
+    <div class="row">
+      <button type="button" id="aiLogin">Sign in with my Claude plan</button>
+      <button type="button" class="ghost" id="aiCheck">Check</button>
+    </div>
+
+    <h4 class="set-h">Keys <span class="hint" id="keyState"></span></h4>
+    <p class="hint">Stored only in ClipperApp\.env on this PC. Leave a box empty to keep the current key.</p>
+    <div class="row">
+      <label>Anthropic API key (AI features) <input type="password" id="keyAnthropic" autocomplete="off" placeholder="sk-ant-…"></label>
+    </div>
+    <div class="row">
+      <label>Freesound key (optional, free) <input type="password" id="keyFreesound" autocomplete="off" placeholder="from freesound.org/apiv2/apply"></label>
+    </div>
+
+    <h4 class="set-h">Other</h4>
+    <div class="row">
+      <label class="check"><input type="checkbox" name="capcut_export"> Also make an editable CapCut project for every rendered clip</label>
+    </div>
+    <div class="row">
+      <label>Speech model
+        <select name="whisper_model">
+          <option value="tiny">tiny (fastest)</option>
+          <option value="base">base (fast)</option>
+          <option value="small">small (more accurate)</option>
+        </select>
+      </label>
+      <label>Language <input name="language" placeholder="auto (or en, tl, es…)"></label>
+    </div>
+    <label>What moments should the AI look for?
+      <textarea name="style_notes" rows="3" placeholder="e.g. funny reactions and heated arguments; skip ads and intros"></textarea>
+    </label>
+    <p class="hint">Settings apply to new videos.</p>
+    <div class="dlg-actions">
+      <button value="cancel" class="ghost">Cancel</button>
+      <button value="save" class="primary" id="saveSettings">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="/static/app.js"></script>
+<script src="/static/sounds.js"></script>
+<script src="/static/broll.js"></script>
+<script src="/static/inspire.js"></script>
+<script src="/static/helpers.js"></script>
+<script src="/static/today.js"></script>
+<script src="/static/guide.js"></script>
+<script src="/static/lab.js"></script>
+<script src="/static/scout.js"></script>
+<script src="/static/live.js"></script>
+<script src="/static/analytics.js"></script>
+</body>
+</html>

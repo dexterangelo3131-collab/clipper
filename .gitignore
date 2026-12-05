@@ -1,0 +1,6 @@
+.venv/
+workspace/
+.env
+browser_profile/
+settings.json
+__pycache__/

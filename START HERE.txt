@@ -1,0 +1,35 @@
+CLIPPER - how to install
+========================
+
+Got "Clipper Setup.bat"?  Just double-click it. That's it.
+   - If Windows asks "Do you want to run this file?" click Run. If it says "Windows protected your
+     PC": click "More info" -> "Run anyway".
+   - It puts Clipper in C:\Users\<you>\Clipper and installs everything by itself (Python, FFmpeg and
+     Clipper's parts). The first time takes about 5-15 minutes and needs internet. Leave the window open.
+   - When it's done, Clipper opens in your browser and there's a "Clipper" icon on your desktop.
+   - Got a newer "Clipper Setup.bat" later? Double-click it the same way to update. Your clips,
+     settings and logins are kept.
+
+Got "Clipper.zip" instead?
+   1. Right-click it -> "Extract All..." -> Extract (don't run anything from inside the zip).
+   2. Open the extracted "Clipper" folder and double-click "Install Clipper.bat".
+
+From then on: double-click the Clipper icon on your desktop. A small black window opens (minimized)
+- keep it open while you use Clipper, close it to quit. The app is at  http://127.0.0.1:8765
+
+Turn on the AI (moment picking, hooks, Style Lab guides, AI Helpers)
+   - Easiest: install the Claude desktop app (claude.ai/download) and sign in with your own Claude
+     Pro/Max plan. Then in Clipper: Settings -> AI -> "Sign in with my Claude plan" with YOUR account.
+   - Or paste your own Anthropic API key in Settings -> Keys.
+   Without either, Clipper still works with simpler offline picking.
+
+Make it yours
+   - Sounds tab: one-click packs (Meme, Brainrot, Editing basics); Music -> "Trending free music".
+   - B-roll tab: search free stock clips (money, cars, gym...) for automatic cutaways.
+   - Analytics tab: "Link channel" with your own TikTok / YouTube.
+   - Whop Scout: "Sign in" with your own Content Rewards / Whop account.
+
+Something wrong? Run "Install Clipper.bat" again - it repairs anything missing and keeps your stuff.
+
+Private: everything you make (clips, styles, channels, logins, keys) stays in this folder on your PC.
+Never send anyone your .env file or your browser_profile folder: they hold your keys and logins.
