@@ -1,0 +1,8 @@
+# Windows batch / PowerShell files must keep CRLF line endings or cmd.exe can misread them
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
+*.onnx binary
+*.zip binary
